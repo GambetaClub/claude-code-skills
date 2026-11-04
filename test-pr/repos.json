@@ -1,0 +1,12 @@
+{
+  "<org>/<repo>": {
+    "dev": "just dev",
+    "cwd": ".",
+    "frontend": "http://localhost:5173",
+    "backend": "http://localhost:8000",
+    "loginPath": "/",
+    "landingPath": "/",
+    "credentialService": "claude-code/<project>/localhost",
+    "credentialAccount": "you@example.com"
+  }
+}
