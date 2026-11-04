@@ -5,7 +5,7 @@ description: Open a GitHub pull request with a guaranteed ticket link. Discovers
 
 # create-pr
 
-The user's PR creation workflow. The non-negotiable rule: **every PR links a ticket** so the issue auto-closes on merge. No PR ships without one.
+The engineer's PR creation workflow. The non-negotiable rule: **every PR links a ticket** so the issue auto-closes on merge. No PR ships without one.
 
 ## When to use
 

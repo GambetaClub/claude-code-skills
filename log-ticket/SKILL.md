@@ -1,11 +1,11 @@
 ---
 name: log-ticket
-description: Quick-log a ticket as a GitHub issue in <org>/<repo>. Defaults to the <project-name> project, no milestone (only if user names one). Labels, Status, and Sprint are all learned at runtime from the most recently created issues in the project — never hardcoded, since the label set and workflow conventions drift over time. Also creates the corresponding Tickets/<title>.md in the user's vault and writes the issue URL back. Use when the user says "log a ticket", "make a ticket for X", "push this to GH", "add a ticket about Y", "log [topic] to GitHub", or similar.
+description: Quick-log a ticket as a GitHub issue in <org>/<repo>. Defaults to the <project-name> project, no milestone (only if user names one). Labels, Status, and Sprint are all learned at runtime from the most recently created issues in the project — never hardcoded, since the label set and workflow conventions drift over time. Also creates the corresponding Tickets/<title>.md in the engineer's vault and writes the issue URL back. Use when the engineer says "log a ticket", "make a ticket for X", "push this to GH", "add a ticket about Y", "log [topic] to GitHub", or similar.
 ---
 
 # log-ticket
 
-The user's one-shot ticket workflow: a brief description → a GitHub issue (right project, sprint, status, labels) + a corresponding ticket file in the vault.
+The engineer's one-shot ticket workflow: a brief description → a GitHub issue (right project, sprint, status, labels) + a corresponding ticket file in the vault.
 
 ## When to use
 
@@ -31,7 +31,7 @@ Field IDs (`Status` field `<STATUS_FIELD_ID>`, `Sprint` field `<SPRINT_FIELD_ID>
 
 ## Body content rules — IMPORTANT
 
-The agent MUST NOT add content the user didn't provide. Tickets are intentionally thin — the user and the team refine them later (that's what the `to-refine` label is for).
+The agent MUST NOT add content the engineer didn't provide. Tickets are intentionally thin — the engineer and the team refine them later (that's what the `to-refine` label is for).
 
 Forbidden:
 - No assumptions about scope, requirements, or constraints.
@@ -151,7 +151,7 @@ Use `[[wikilinks]]` for vault references (people, projects). On GitHub these bec
 
 ### 3. Confirm
 
-Briefly preview: **title** · **labels** (and why, per Step 0's pattern-match) · target repo · sprint (or "none — assigned during refinement") · status · milestone (if any) · first ~300 chars of body. Default to proceed unless the user objects — the user usually wants speed, not ceremony.
+Briefly preview: **title** · **labels** (and why, per Step 0's pattern-match) · target repo · sprint (or "none — assigned during refinement") · status · milestone (if any) · first ~300 chars of body. Default to proceed unless the engineer objects — the engineer usually wants speed, not ceremony.
 
 ### 4. Create the issue
 
@@ -238,7 +238,7 @@ There is no fixed label list — resolve it fresh each run from Step 0's `gh lab
 
 Multi-label is fine — apply all that fit. If a ticket spans frontend + backend, apply both.
 
-**On a bug-triage / priority-queue label**: there was once a dedicated `<priority-label>` label with its own board view for triaging launch-blocking bugs; later it no longer existed in the repo. If Step 0's label list shows something that looks like an equivalent (a bug-priority or launch-triage label, a `P0`-`P3` priority label, or a filtered project view mentioned in recent issues), apply it the same way: it signals the bug should surface in that queue for a small group (previously the user/Product lead/the UX lead) to prioritize, engineers pull from it as secondary priority to sprint work, and it moves to normal sprint priority once assigned a sprint. If nothing like this exists anymore, don't invent one — just apply the ordinary labels and mention to the user that the old bug-queue mechanism seems to be gone.
+**On a bug-triage / priority-queue label**: there was once a dedicated `<priority-label>` label with its own board view for triaging launch-blocking bugs; later it no longer existed in the repo. If Step 0's label list shows something that looks like an equivalent (a bug-priority or launch-triage label, a `P0`-`P3` priority label, or a filtered project view mentioned in recent issues), apply it the same way: it signals the bug should surface in that queue for a small group (previously the engineer/Product lead/the UX lead) to prioritize, engineers pull from it as secondary priority to sprint work, and it moves to normal sprint priority once assigned a sprint. If nothing like this exists anymore, don't invent one — just apply the ordinary labels and mention to the engineer that the old bug-queue mechanism seems to be gone.
 
 ## Common milestones
 
@@ -261,7 +261,7 @@ Re-fetch if needed: `gh api repos/<org>/<repo>/milestones?state=open --jq '.[] |
 - **Sprint resolution failure**: if today is between iterations, ask the user — don't guess.
 - **`gh` auth account**: must be `<your-gh-username>` (which has org access + `project` scope). The `<your-other-gh-account>` account lacks your GitHub org access and will fail with "Could not resolve to a Repository". Check with `gh auth status`; switch with `gh auth switch -u <your-gh-username>` if needed.
 - **`gh` auth errors** (other than account): surface verbatim and stop. Don't retry.
-- **Preserve voice**: light typo cleanup only. Don't aggressively rewrite the user's wording.
+- **Preserve voice**: light typo cleanup only. Don't aggressively rewrite the engineer's wording.
 - **Labels**: only from Step 0's live `gh label list` output — never a label remembered from a previous conversation or an earlier version of this skill. If the user wants a genuinely new label, point them to `gh label create` first.
 - **Don't skip Step 0**: even for a trivial one-line ticket, resolve labels/status/sprint live. This skill previously hardcoded a label set, a "Backlog" status name, and an always-set-current-sprint rule; all three turned out to be stale within a few months (a label was retired, the status option was renamed, and sprint-at-creation stopped being the norm). Treat that as a standing reason not to hardcode these again.
 

@@ -1,6 +1,6 @@
 ---
 name: prod-health
-description: Check your product production health on AWS. Auto-targets the prod account (<PROD_ACCOUNT_ID>) in eu-west-1 (app-eu deployment, <your-prod-domain>). Read-only — runs ECS service health, ALB target health, RDS, Redis, CloudWatch alarms, an HTTPS probe, and detailed CPU/memory utilization. Invoke when the user says "check prod", "prod health", "is prod ok", "any alarms in prod", "app-eu status", "prod CPU", "prod memory", or similar. Subcommands are full (default), quick, ecs, alb, rds, redis, alarms, probe, resources.
+description: Check your product production health on AWS. Auto-targets the prod account (<PROD_ACCOUNT_ID>) in eu-west-1 (app-eu deployment, <your-prod-domain>). Read-only — runs ECS service health, ALB target health, RDS, Redis, CloudWatch alarms, an HTTPS probe, and detailed CPU/memory utilization. Invoke when the engineer says "check prod", "prod health", "is prod ok", "any alarms in prod", "app-eu status", "prod CPU", "prod memory", or similar. Subcommands are full (default), quick, ecs, alb, rds, redis, alarms, probe, resources.
 ---
 
 # prod-health

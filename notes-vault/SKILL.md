@@ -1,11 +1,11 @@
 ---
 name: notes-vault
-description: The user's personal Obsidian vault lives at ~/code/notes. Use this skill from any working directory when the user wants to write to, search, or update his notes — examples "make a note about [topic]", "save learnings from [X]", "add this to tomorrow's agenda", "check if I have notes on [X]", "remind me to do Y", "log a note that [person] said Z", "what did I write about [X]". Skip when the user is clearly asking about code/files in the current repo.
+description: The engineer's personal Obsidian vault lives at ~/code/notes. Use this skill from any working directory when the engineer wants to write to, search, or update his notes — examples "make a note about [topic]", "save learnings from [X]", "add this to tomorrow's agenda", "check if I have notes on [X]", "remind me to do Y", "log a note that [person] said Z", "what did I write about [X]". Skip when the engineer is clearly asking about code/files in the current repo.
 ---
 
-# the user's Notes Vault
+# the engineer's Notes Vault
 
-The user keeps his personal notes in an Obsidian vault at `~/code/notes`. Even when working from another working directory, his references to "notes", "daily note", "agenda", "todos", "knowledge", or his ongoing topics belong to this vault.
+The engineer keeps his personal notes in an Obsidian vault at `~/code/notes`. Even when working from another working directory, his references to "notes", "daily note", "agenda", "todos", "knowledge", or his ongoing topics belong to this vault.
 
 ## Vault structure
 
@@ -50,14 +50,14 @@ Append to the inbox section of `~/code/notes/Tasks.md`.
 Append to `~/code/notes/People/<FirstName>.md`.
 - If the file doesn't exist, create one shaped like `Templates/Person.md` (read it first).
 - For ongoing 1:1 talking points, append to the `## Next 1:1` section.
-- Don't auto-create files for ambiguous first names — Stefan vs Stefanie, Mario vs the user are real distinct people. Ask first.
+- Don't auto-create files for ambiguous first names — Stefan vs Stefanie, Mario vs the engineer are real distinct people. Ask first.
 
 ### "What am I working on?" / "what's on my plate?"
 Read today's daily note (`Daily Notes/<today's YYYY-MM-DD>.md`) and `Tasks.md`. Don't restructure — just summarize.
 
 ## Voice preservation
 
-When transcribing things the user dictated, preserve his wording, abbreviations, and em-dashes — light structural help only. When summarizing your own findings (e.g. "save what we learned"), your voice is fine.
+When transcribing things the engineer dictated, preserve his wording, abbreviations, and em-dashes — light structural help only. When summarizing your own findings (e.g. "save what we learned"), your voice is fine.
 
 ## Tagging convention
 
@@ -78,7 +78,7 @@ Every new note (Knowledge, Tickets, Projects, Meetings) should include the **typ
 
 Apply areas based on what the note's content is *about*, not the folder it lives in. A Knowledge note about CI auth gets `security` + `infra` + `ci`. A People note about a candidate gets `person` + `hiring`. A Ticket about a frontend bug gets `ticket` + `frontend`.
 
-If unsure which area, pick the broadest one that fits and skip the rest — the user can refine later. Don't invent new areas without asking.
+If unsure which area, pick the broadest one that fits and skip the rest — the engineer can refine later. Don't invent new areas without asking.
 
 Example frontmatter:
 
@@ -92,7 +92,7 @@ related:
 
 ## Defer to vault-local skills for richer flows
 
-The vault has its own skills — `day-start`, `daily-review`, `ticket-logging`, `github-sync` — that are only available when Claude Code is invoked from inside the vault directory. If the user wants one of those full flows (morning briefing, end-of-day processing, ticket creation, GitHub sync), suggest:
+The vault has its own skills — `day-start`, `daily-review`, `ticket-logging`, `github-sync` — that are only available when Claude Code is invoked from inside the vault directory. If the engineer wants one of those full flows (morning briefing, end-of-day processing, ticket creation, GitHub sync), suggest:
 
 ```
 cd ~/code/notes && claude

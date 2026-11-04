@@ -1,6 +1,6 @@
 ---
 name: frame-screenshot
-description: Wrap a screenshot OR screen recording (video) in a device frame — laptop, iPad Air 13, or plain black border. Use when the user says "frame this screenshot", "frame the latest", "frame this video/recording", "put a laptop/ipad frame on this", "add a device frame", or similar. Defaults to the most recent screenshot/recording on ~/Desktop and writes the framed file back to ~/Desktop.
+description: Wrap a screenshot OR screen recording (video) in a device frame — laptop, iPad Air 13, or plain black border. Use when the engineer says "frame this screenshot", "frame the latest", "frame this video/recording", "put a laptop/ipad frame on this", "add a device frame", or similar. Defaults to the most recent screenshot/recording on ~/Desktop and writes the framed file back to ~/Desktop.
 ---
 
 # frame-screenshot
@@ -13,7 +13,7 @@ Composites screenshots and screen recordings inside a device frame using a self-
 
 ## Default behavior
 
-Unless the user specifies a file, frame the **most recently modified screenshot** in `~/Desktop` (or `~/Downloads`). Always write outputs to `~/Desktop` (this is what the user asked for — keep framed images on the Desktop).
+Unless the engineer specifies a file, frame the **most recently modified screenshot** in `~/Desktop` (or `~/Downloads`). Always write outputs to `~/Desktop` (this is what the engineer asked for — keep framed images on the Desktop).
 
 ## Frames
 
@@ -42,7 +42,7 @@ For multiple files:
 ~/code/frame_screenshot.py shot1.png shot2.png --frame laptop --out-dir ~/Desktop
 ```
 
-After running, **show the framed result** by reading the output path with the Read tool so the user can see it inline.
+After running, **show the framed result** by reading the output path with the Read tool so the engineer can see it inline.
 
 ## Picking a frame from a vague request
 
@@ -51,7 +51,7 @@ After running, **show the framed result** by reading the output path with the Re
 - "black frame", "minimal frame", "just a border" → `black`
 - "no keyboard", "just the screen", "bezel only" → `laptop-bezel`
 
-If the user asks for something else (Pixel, iPhone, browser chrome, etc.), tell them those aren't supported yet and offer to add them.
+If the engineer asks for something else (Pixel, iPhone, browser chrome, etc.), tell them those aren't supported yet and offer to add them.
 
 ## Optional flags
 
@@ -74,7 +74,7 @@ The `--latest` finder excludes files whose name already contains `.laptop.`, `.i
 
 ## Shell alias
 
-The user has a shell alias `frame-latest` defined in `~/.aliases`:
+The engineer has a shell alias `frame-latest` defined in `~/.aliases`:
 
 ```
 alias frame-latest='~/code/frame_screenshot.py --latest --out-dir ~/Desktop'

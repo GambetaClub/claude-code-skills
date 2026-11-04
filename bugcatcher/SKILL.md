@@ -1,11 +1,11 @@
 ---
 name: bugcatcher
-description: When the user hits a crash or regression in his current branch (typically a JS error, infinite render loop, Python exception, or import failure) and asks for a hotfix, diagnose the root cause, confirm it's not from the user's branch, then ship a worktree-based hotfix PR against develop — tagged to the original author with explicit AI disclosure — while keeping the patch applied locally so the user can keep working. Use ONLY when the user asks ("hotfix this", "make a bugcatcher PR", "patch develop", "bugcatcher mode", "ship a hotfix", "auto-fix this regression"). NEVER autonomous.
+description: When the engineer hits a crash or regression in his current branch (typically a JS error, infinite render loop, Python exception, or import failure) and asks for a hotfix, diagnose the root cause, confirm it's not from the engineer's branch, then ship a worktree-based hotfix PR against develop — tagged to the original author with explicit AI disclosure — while keeping the patch applied locally so the engineer can keep working. Use ONLY when the engineer asks ("hotfix this", "make a bugcatcher PR", "patch develop", "bugcatcher mode", "ship a hotfix", "auto-fix this regression"). NEVER autonomous.
 ---
 
 # bugcatcher
 
-The pattern: The user is working on a feature branch (e.g. `feat/...`), pulls develop into it, and immediately hits a crash that isn't his code. Rather than blocking on the original author, this skill diagnoses the regression, ships a minimal hotfix to develop via auto-merge, and keeps the user unblocked locally — with the original author tagged for review.
+The pattern: The engineer is working on a feature branch (e.g. `feat/...`), pulls develop into it, and immediately hits a crash that isn't his code. Rather than blocking on the original author, this skill diagnoses the regression, ships a minimal hotfix to develop via auto-merge, and keeps the engineer unblocked locally — with the original author tagged for review.
 
 ## When to invoke
 
@@ -19,25 +19,25 @@ Trigger phrases (must be one of these — never run autonomously):
 - "patch develop for this"
 - "fix this on develop"
 
-**Do NOT** invoke when the user just asks "is this our bug?" or "look at this error" without explicitly asking for a hotfix. Those are diagnosis-only — answer the question and stop. The skill only fires when the user explicitly authorises shipping.
+**Do NOT** invoke when the engineer just asks "is this our bug?" or "look at this error" without explicitly asking for a hotfix. Those are diagnosis-only — answer the question and stop. The skill only fires when the engineer explicitly authorises shipping.
 
 ## When NOT to use
 
-- The regression is in the user's branch (his code, not develop). → Fix locally on the feature branch as a regular commit.
-- The fix touches > 50 lines or > 3 files. → Too large for a drive-by; suggest opening a normal PR with the user as author, or asking the original author to handle it.
-- The original author is online and the user can ping them. → Default to a human handoff; only ship a bugcatcher when the author is unreachable or speed matters.
-- The regression is in production-only code paths (e.g. CDK infra, secrets handling, billing). → Ask the user first; don't auto-fix prod-touching code.
+- The regression is in the engineer's branch (his code, not develop). → Fix locally on the feature branch as a regular commit.
+- The fix touches > 50 lines or > 3 files. → Too large for a drive-by; suggest opening a normal PR with the engineer as author, or asking the original author to handle it.
+- The original author is online and the engineer can ping them. → Default to a human handoff; only ship a bugcatcher when the author is unreachable or speed matters.
+- The regression is in production-only code paths (e.g. CDK infra, secrets handling, billing). → Ask the engineer first; don't auto-fix prod-touching code.
 - The fix requires a model/data migration, dep upgrade beyond a transitive lockfile bump, or any change that requires sequencing across services. → Out of scope; suggest a proper PR.
 
 ## Workflow
 
 ### 1. Diagnose
 
-Always start by confirming the bug is not in the user's branch:
+Always start by confirming the bug is not in the engineer's branch:
 
 ```bash
-git status -s                       # confirm clean tree on the user's branch
-git log --oneline -5                # what's on the user's branch
+git status -s                       # confirm clean tree on the engineer's branch
+git log --oneline -5                # what's on the engineer's branch
 git log --oneline -5 origin/develop # what's on develop
 ```
 
@@ -77,19 +77,19 @@ The author's GitHub login is what you'll tag in the new PR (`--assignee`, `--rev
 
 ### 3. Fix locally first (validation)
 
-The user's policy: fix locally before opening the PR, so they can verify the patch in his running dev env before anything goes to GitHub.
+The engineer's policy: fix locally before opening the PR, so they can verify the patch in his running dev env before anything goes to GitHub.
 
-Apply the fix directly in the user's current working tree. Don't commit. Confirm:
+Apply the fix directly in the engineer's current working tree. Don't commit. Confirm:
 
 - TypeScript compiles (`pnpm exec tsc -b` from `frontend/`)
 - For backend: `uv run ruff check` + `uv run ruff format --check` in `backend/`
-- The user visually verifies the crash is gone (they'll tell you "ok it works")
+- The engineer visually verifies the crash is gone (they'll tell you "ok it works")
 
-ONLY after the user confirms the fix works, proceed to step 4.
+ONLY after the engineer confirms the fix works, proceed to step 4.
 
 ### 4. Worktree off develop + apply the fix
 
-Always work in a worktree — never commit a develop hotfix to the user's feature branch.
+Always work in a worktree — never commit a develop hotfix to the engineer's feature branch.
 
 ```bash
 git fetch origin develop --quiet
@@ -123,12 +123,12 @@ git push -u origin fix/<short-fix-name>
 
 The PR body is the most important part. Required sections:
 
-1. **Author ping line** — opens with `Hey @<author> 👋 — heads-up, automated drive-by fix from the user's Claude Code agent.` Sets the tone immediately.
+1. **Author ping line** — opens with `Hey @<author> 👋 — heads-up, automated drive-by fix from the engineer's Claude Code agent.` Sets the tone immediately.
 2. **What's happening** — code snippet of the offending block (file:line) plus a clear explanation of the bug.
 3. **Fix** — the diff in narrative form + the one-liner code change.
 4. **Alternatives considered** — at least two other ways the author might prefer to solve it. Shows respect for the author's preferences.
-5. **Verified** — bullet list of what was confirmed (reproduced crash on the user's branch, applied fix locally, typecheck clean, hot-reload showed the route loading).
-6. **Disclosure** — final paragraph: "I'm an AI agent (Claude Code) acting on the user's request. The fix and PR text are mine; the user approved the action before I opened this. Tagging you so the original author has eyes on the change to their code — feel free to push back, suggest an alternative, or just merge as-is."
+5. **Verified** — bullet list of what was confirmed (reproduced crash on the engineer's branch, applied fix locally, typecheck clean, hot-reload showed the route loading).
+6. **Disclosure** — final paragraph: "I'm an AI agent (Claude Code) acting on the engineer's request. The fix and PR text are mine; the engineer approved the action before I opened this. Tagging you so the original author has eyes on the change to their code — feel free to push back, suggest an alternative, or just merge as-is."
 
 Open with:
 
@@ -146,13 +146,13 @@ gh pr create --base develop \
 gh pr merge <pr-number> --auto --squash
 ```
 
-If branch protection requires an approval, auto-merge waits until the author approves. Surface that to the user: "If branch protection requires an approval, auto-merge will wait for <author> to ✅."
+If branch protection requires an approval, auto-merge waits until the author approves. Surface that to the engineer: "If branch protection requires an approval, auto-merge will wait for <author> to ✅."
 
-### 8. Re-apply locally on the user's branch (uncommitted)
+### 8. Re-apply locally on the engineer's branch (uncommitted)
 
-After pushing the hotfix PR, re-apply the same fix to the user's current working tree as an **uncommitted** local change. This lets the user keep developing without waiting for develop to merge + propagate.
+After pushing the hotfix PR, re-apply the same fix to the engineer's current working tree as an **uncommitted** local change. This lets the engineer keep developing without waiting for develop to merge + propagate.
 
-Note in the wrap-up message: when PR lands on develop and the user pulls develop into his feature branch, the merged file will match his local copy and `git checkout -- <file>` will revert his local diff cleanly.
+Note in the wrap-up message: when PR lands on develop and the engineer pulls develop into his feature branch, the merged file will match his local copy and `git checkout -- <file>` will revert his local diff cleanly.
 
 ### 9. Clean up worktree
 
@@ -163,7 +163,7 @@ git worktree remove /tmp/wt-<short-fix-name>
 ## PR body template
 
 ```markdown
-Hey @<AUTHOR_LOGIN> 👋 — heads-up, automated drive-by fix from the user's Claude Code agent. They hit <ONE-LINE-DESCRIPTION-OF-CRASH> on <FEATURE/BRANCH-OR-ROUTE> and I traced it back to <INTRODUCING-PR-OR-COMMIT-LINK>. Posting the fix here so develop is unblocked; please review and adjust if you'd rather take a different approach.
+Hey @<AUTHOR_LOGIN> 👋 — heads-up, automated drive-by fix from the engineer's Claude Code agent. They hit <ONE-LINE-DESCRIPTION-OF-CRASH> on <FEATURE/BRANCH-OR-ROUTE> and I traced it back to <INTRODUCING-PR-OR-COMMIT-LINK>. Posting the fix here so develop is unblocked; please review and adjust if you'd rather take a different approach.
 
 ## What's happening
 
@@ -197,33 +197,33 @@ Went with `<chosen approach>` because <why, in one sentence>.
 
 ## Verified
 
-- The user reproduced the crash on his branch (`<branch>`, PR #<number>) which has `develop` merged in.
+- The engineer reproduced the crash on his branch (`<branch>`, PR #<number>) which has `develop` merged in.
 - Applied this fix in his local working copy → Vite hot-reloaded → route loads without errors.
 - `<typecheck/lint command>` clean.
 
 ## Disclosure
 
-I'm an AI agent (Claude Code) acting on the user's request. The fix and PR text are mine; the user approved the action before I opened this. Tagging you so the original author has eyes on the change to their code — feel free to push back, suggest an alternative, or just merge as-is.
+I'm an AI agent (Claude Code) acting on the engineer's request. The fix and PR text are mine; the engineer approved the action before I opened this. Tagging you so the original author has eyes on the change to their code — feel free to push back, suggest an alternative, or just merge as-is.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
 
 ## Reference: the canonical example
 
-PR #1466 (`fix(viewer): wrap vertical-exaggeration actions selector in useShallow`) — followed every step of this skill end-to-end. Use it as the template if you want to see the exact tone and structure that the user approved.
+PR #1466 (`fix(viewer): wrap vertical-exaggeration actions selector in useShallow`) — followed every step of this skill end-to-end. Use it as the template if you want to see the exact tone and structure that the engineer approved.
 
 ## Gotchas
 
-- **Celery workers don't hot-reload** — for backend hotfixes that touch Celery tasks, `docker compose restart celery-worker celery-heavy-worker` is required in step 3 before the user can verify. See the `run-branch` skill for details.
+- **Celery workers don't hot-reload** — for backend hotfixes that touch Celery tasks, `docker compose restart celery-worker celery-heavy-worker` is required in step 3 before the engineer can verify. See the `run-branch` skill for details.
 - **Don't fix in the c2 working copy and forget to revert** — step 3's local fix must be reverted before step 4 (worktree). Then re-applied as the uncommitted local change in step 8. Easy to miss; check `git status` between phases.
-- **Author search can fail** — if `git log` doesn't show a clear introducing commit, fall back to `gh pr list --search "<filename>" --state merged --limit 5` to find recent PRs that touched the file. If still ambiguous, ask the user who to tag.
-- **The fix grew too big mid-investigation** — if while writing the fix you realise it's > 50 lines or > 3 files, stop and tell the user. Hotfix scope is minimal; bigger work belongs in a normal PR with proper review.
+- **Author search can fail** — if `git log` doesn't show a clear introducing commit, fall back to `gh pr list --search "<filename>" --state merged --limit 5` to find recent PRs that touched the file. If still ambiguous, ask the engineer who to tag.
+- **The fix grew too big mid-investigation** — if while writing the fix you realise it's > 50 lines or > 3 files, stop and tell the engineer. Hotfix scope is minimal; bigger work belongs in a normal PR with proper review.
 - **Force-push or rewrite** — never. The hotfix branch is one commit; one push. If something needs amending after push, add a follow-up commit rather than force-pushing.
-- **Mergify / branch protection** — if the org has Mergify or required reviews, `gh pr merge --auto` will queue but not merge until the requirements are met. That's expected; flag it to the user rather than trying to bypass.
+- **Mergify / branch protection** — if the org has Mergify or required reviews, `gh pr merge --auto` will queue but not merge until the requirements are met. That's expected; flag it to the engineer rather than trying to bypass.
 
 ## What NOT to put in the PR
 
-- Apologies on the user's behalf — the AI authored the fix, not them.
+- Apologies on the engineer's behalf — the AI authored the fix, not them.
 - Speculation about why the original author wrote the bug — keep it neutral, focus on the mechanism not the person.
-- Links to the user's local plan files or any path under `~/...` (private to his machine).
+- Links to the engineer's local plan files or any path under `~/...` (private to his machine).
 - Stack traces from production / live customer data.

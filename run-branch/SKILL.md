@@ -1,6 +1,6 @@
 ---
 name: run-branch
-description: Bring up a <repo> branch locally — handles the Docker compose mount swap when the user has multiple working copies, applies pending migrations, and verifies the stack is reachable. Use when the user says "run this branch", "start dev", "is this running locally?", "swap dev to this branch", "make this branch run", or asks why his local doesn't reflect his current branch.
+description: Bring up a <repo> branch locally — handles the Docker compose mount swap when the engineer has multiple working copies, applies pending migrations, and verifies the stack is reachable. Use when the engineer says "run this branch", "start dev", "is this running locally?", "swap dev to this branch", "make this branch run", or asks why his local doesn't reflect his current branch.
 ---
 
 # run-branch
@@ -9,7 +9,7 @@ End-to-end "make sure the dev stack is serving *this* working copy" flow for `<r
 
 ## Why this skill exists
 
-The repo uses a shared Docker compose stack (project name `backend`, derived from the directory) plus a host-side Vite dev server. The user maintains **two working trees** of the same repo (`~/code/<repo>` and `~/code/<repo>`) on different branches. The Docker stack can only mount one tree at a time, so "is this running locally?" is rarely obvious — the container could be serving a different branch than the one the user is looking at.
+The repo uses a shared Docker compose stack (project name `backend`, derived from the directory) plus a host-side Vite dev server. The engineer maintains **two working trees** of the same repo (`~/code/<repo>` and `~/code/<repo>`) on different branches. The Docker stack can only mount one tree at a time, so "is this running locally?" is rarely obvious — the container could be serving a different branch than the one the engineer is looking at.
 
 This skill removes the guesswork.
 
@@ -41,7 +41,7 @@ The legacy `make dev` / `make migrate` targets still work — the root `Justfile
 
 ### 1. Identify the target working tree
 
-The user is usually inside the tree they want to run. Confirm by:
+The engineer is usually inside the tree they want to run. Confirm by:
 
 ```bash
 pwd                          # working dir
@@ -127,7 +127,7 @@ for i in $(seq 1 30); do
 done
 ```
 
-If after 60 s either port is still empty, `tail -50 /tmp/run-branch-dev.log` and report the error to the user.
+If after 60 s either port is still empty, `tail -50 /tmp/run-branch-dev.log` and report the error to the engineer.
 
 ### 5. Apply pending migrations
 
@@ -146,18 +146,18 @@ curl -sf http://localhost:8000/api/docs/ -o /dev/null && echo "BE ok" || echo "B
 curl -sf http://localhost:5173/ -o /dev/null && echo "FE ok" || echo "FE not reachable"
 ```
 
-Report URLs + branch + applied-migration count back to the user.
+Report URLs + branch + applied-migration count back to the engineer.
 
 ## Gotchas
 
 - **`make dev` is deprecated** — still works (root Makefile delegates), but the team is on `just`. Don't suggest `make` recipes when the equivalent `just` recipe exists.
 - **`docker compose` (no hyphen)** — modern v2 syntax, not `docker-compose`.
-- **Rancher Desktop** — the user runs Docker via Rancher Desktop (lima). An SSH listener on a system port can be Rancher's tunnel, not a dev process. Don't kill PID-on-port without confirming with `ps -p <pid>`.
+- **Rancher Desktop** — the engineer runs Docker via Rancher Desktop (lima). An SSH listener on a system port can be Rancher's tunnel, not a dev process. Don't kill PID-on-port without confirming with `ps -p <pid>`.
 - **Vite proxy errors before backend is up** — `[vite] http proxy error: /api/v1/auth/jwt/create/ — socket hang up` is normal during the ~10–15 s gap between `just dev` starting and the Django container finishing boot. Ignore unless they persist after step 4's wait.
 - **Migrations against the wrong DB** — `just migrate` only ever talks to the local Postgres container (port 5432). Production migrations are `just aws-migrate <target>` and require explicit AWS target name.
-- **Mailpit + Flower** — these come up "for free" with `just dev`. If the user needs to inspect outbound email or Celery tasks: <http://localhost:8025> / <http://localhost:5555>.
+- **Mailpit + Flower** — these come up "for free" with `just dev`. If the engineer needs to inspect outbound email or Celery tasks: <http://localhost:8025> / <http://localhost:5555>.
 
-- **Celery workers don't hot-reload** — only the Django dev server picks up Python edits via `StatReloader`. The `celery-worker` / `celery-heavy-worker` containers hold imported modules in memory until restarted. If the user just edited code in a Celery task (e.g. anything in `apps.ground_data.tasks` / `services.gef_import` async path) and his upload still produces the old behaviour, restart the workers:
+- **Celery workers don't hot-reload** — only the Django dev server picks up Python edits via `StatReloader`. The `celery-worker` / `celery-heavy-worker` containers hold imported modules in memory until restarted. If the engineer just edited code in a Celery task (e.g. anything in `apps.ground_data.tasks` / `services.gef_import` async path) and his upload still produces the old behaviour, restart the workers:
 
   ```bash
   cd backend && docker compose restart celery-worker celery-heavy-worker
